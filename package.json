@@ -14,10 +14,42 @@
   "contributes": {
     "commands": [
       {
-        "command": "dev-rescue.helloWorld",
-        "title": "Hello World"
+        "command": "dev-rescue.refreshTasks",
+        "title": "Dev Rescue: Refresh Tasks",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dev-rescue.openTask",
+        "title": "Dev Rescue: Open Task"
       }
-    ]
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "devRescue",
+          "title": "Dev Rescue",
+          "icon": "media/dev-rescue.svg"
+        }
+      ]
+    },
+    "views": {
+      "devRescue": [
+        {
+          "id": "devRescueTasks",
+          "name": "Tasks",
+          "icon": "$(checklist)"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "dev-rescue.refreshTasks",
+          "when": "view == devRescueTasks",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",

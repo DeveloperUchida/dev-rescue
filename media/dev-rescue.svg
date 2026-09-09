@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round">
+
+    <!-- Ambulance body -->
+    <path d="M3 9h10.5l3 3H21v6H3z" />
+
+    <!-- Front window -->
+    <path d="M14 9v3h3" />
+
+    <!-- Wheels -->
+    <circle cx="7" cy="18" r="1.5" />
+    <circle cx="17" cy="18" r="1.5" />
+
+    <!-- Medical cross -->
+    <path d="M8 11v4" />
+    <path d="M6 13h4" />
+
+    <!-- Siren -->
+    <path d="M10 7h4" />
+    <path d="M11 7V5h2v2" />
+
+    <!-- Code symbol -->
+    <path d="M8 21l-2 1.5L8 24" />
+    <path d="M16 21l2 1.5L16 24" />
+    <path d="M13 20l-2 5" />
+
+</svg>

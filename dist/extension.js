@@ -34,13 +34,98 @@ __export(extension_exports, {
   deactivate: () => deactivate
 });
 module.exports = __toCommonJS(extension_exports);
+var vscode3 = __toESM(require("vscode"));
+
+// src/tasks/taskTreeProvider.ts
+var vscode2 = __toESM(require("vscode"));
+
+// src/tasks/taskScanner.ts
 var vscode = __toESM(require("vscode"));
+async function scanTasks() {
+  const tasks = [];
+  const files = await vscode.workspace.findFiles(
+    "**/*.{ts,tsx,js,jsx,cs,dart,php,java,py,go,c,cpp,h,hpp}",
+    "**/{node_modules,vendor,Library,Temp,Obj,Build,Builds,dist,out}/**"
+  );
+  const pattern = /\b(TODO|BUG|FIXME)(?:\[(P[0-3])\])?:\s*(.+)/;
+  for (const file of files) {
+    const document = await vscode.workspace.openTextDocument(file);
+    for (let lineNumber = 0; lineNumber < document.lineCount; lineNumber++) {
+      const line = document.lineAt(lineNumber);
+      const match = line.text.match(pattern);
+      if (!match) {
+        continue;
+      }
+      tasks.push({
+        type: match[1],
+        priority: match[2],
+        message: match[3].trim(),
+        file,
+        line: lineNumber
+      });
+    }
+  }
+  return tasks;
+}
+
+// src/tasks/taskTreeProvider.ts
+var TaskTreeProvider = class {
+  _onDidChangeTreeData = new vscode2.EventEmitter();
+  onDidChangeTreeData = this._onDidChangeTreeData.event;
+  refresh() {
+    this._onDidChangeTreeData.fire();
+  }
+  async getChildren() {
+    return await scanTasks();
+  }
+  getTreeItem(task) {
+    const item = new vscode2.TreeItem(
+      task.message,
+      vscode2.TreeItemCollapsibleState.None
+    );
+    item.description = `${task.priority ?? ""} ${task.type} \u2022 ${vscode2.workspace.asRelativePath(task.file)}:${task.line + 1}`.trim();
+    item.command = {
+      command: "dev-rescue.openTask",
+      title: "Open Task",
+      arguments: [task]
+    };
+    return item;
+  }
+};
+
+// src/extension.ts
 function activate(context) {
-  console.log('Congratulations, your extension "dev-rescue" is now active!');
-  const disposable = vscode.commands.registerCommand("dev-rescue.helloWorld", () => {
-    vscode.window.showInformationMessage("Hello World from Dev Rescue!");
-  });
-  context.subscriptions.push(disposable);
+  console.log("Dev Rescue is now active! \u{1F691}");
+  const taskProvider = new TaskTreeProvider();
+  context.subscriptions.push(
+    vscode3.window.registerTreeDataProvider(
+      "devRescueTasks",
+      taskProvider
+    )
+  );
+  context.subscriptions.push(
+    vscode3.commands.registerCommand(
+      "dev-rescue.refreshTasks",
+      () => {
+        taskProvider.refresh();
+      }
+    )
+  );
+  context.subscriptions.push(
+    vscode3.commands.registerCommand(
+      "dev-rescue.openTask",
+      async (task) => {
+        const document = await vscode3.workspace.openTextDocument(task.file);
+        const editor = await vscode3.window.showTextDocument(document);
+        const position = new vscode3.Position(task.line, 0);
+        editor.selection = new vscode3.Selection(position, position);
+        editor.revealRange(
+          new vscode3.Range(position, position),
+          vscode3.TextEditorRevealType.InCenter
+        );
+      }
+    )
+  );
 }
 function deactivate() {
 }
